@@ -1,0 +1,21 @@
+# Di folder PAPER, hanya ambil paper K-Medoids yang dipakai aplikasi
+PAPER/*
+!PAPER/05_K_Medoids/
+PAPER/05_K_Medoids/*
+!PAPER/05_K_Medoids/Brito2022_BRKGA_GA-KMedoids_RAIRO.pdf
+!PAPER/05_K_Medoids/Saha2008_GA_dan_SA_vs_KMedoids_IMECS.pdf
+!PAPER/05_K_Medoids/Schubert2021_FastPAM_FasterPAM_arXiv.pdf
+!PAPER/05_K_Medoids/vanDuinen2026_SA_vs_KMedoids_arXiv.pdf
+
+# Abaikan folder dan file non-app di root FP
+/REF/
+/*.pptx
+/*.pdf
+/Catatan.txt
+/PRD_Web_App_PAM_GA_SA_KMedoids.md
+/Progres_Topik_GA-SA-KMedoids.md
+/prototipe_konvergensi.R
+/konvergensi_ga.csv
+/konvergensi_sa.csv
+.DS_Store
+Thumbs.db

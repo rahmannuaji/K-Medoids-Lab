@@ -1,4 +1,4 @@
-// Panduan & metodologi: fungsi tujuan, pseudokode, tabel parameter, kamus istilah, demo 3 menit, pustaka
+// Panduan & metodologi: fungsi tujuan, pseudokode, tabel parameter, glosarium, pustaka
 import { DEFAULT_GA, DEFAULT_SA } from '../store/StoreContext'
 import { ALGO_COLORS } from '../lib/constants'
 import { PageHead } from '../components/ui'
@@ -28,8 +28,12 @@ untuk g = 0 .. G:
   P' ← {kromosom terbaik} jika elitisme
   selama |P'| < N:
     p1, p2 ← seleksi (turnamen Kt / roulette / rank)
-    anak ← k gen acak dari p1 ∪ p2   jika u < Pc
-           salinan p1 atau p2         selain itu
+    jika u < Pc: anak ← crossover(p1, p2)
+      one-point : potong di 1 titik acak
+      two-point : potong di 2 titik acak
+      uniform   : tiap gen dari p1 atau p2 (50:50)
+      gen kembar diganti gen induk lain / objek acak
+    selain itu: anak ← salinan p1 atau p2
     untuk tiap gen: ganti acak jika r < Pm
     P' ← P' ∪ {anak}
   P ← P'`,
@@ -53,6 +57,7 @@ const PARAMS: [string, string, string, string, string][] = [
   ['GA', 'Jumlah generasi', 'G', String(DEFAULT_GA.G), '5 – 200'],
   ['GA', 'Seleksi induk', '–', 'Turnamen', 'Turnamen, Roulette, Rank'],
   ['GA', 'Ukuran turnamen', 'Kt', String(DEFAULT_GA.Kt), '2, 3, 5, 7'],
+  ['GA', 'Jenis crossover', '–', 'One-point', 'One-point, Two-point, Uniform'],
   ['GA', 'Peluang crossover', 'Pc', '0,80', '0 – 1'],
   ['GA', 'Peluang mutasi per gen', 'Pm', '0,10', '0,01 – 0,50'],
   ['GA', 'Elitisme', '–', 'Aktif (1 individu)', 'Aktif / nonaktif'],
@@ -61,7 +66,7 @@ const PARAMS: [string, string, string, string, string][] = [
   ['SA', 'Langkah per level suhu', 'L', String(DEFAULT_SA.L), '5 – 100'],
   ['SA', 'Laju pendinginan', 'α', '0,920', '0,750 – 0,995'],
   ['SA', 'Target peluang awal', 'p0', '0,80', '0,20 – 0,95'],
-  ['SA', 'Henti dini suhu minimum', 'Tmin', 'Nonaktif', 'Opsional'],
+  ['SA', 'Berhenti di suhu minimum', 'Tmin', 'Nonaktif', 'Opsional'],
 ]
 
 const GLOSSARY: [string, string][] = [
@@ -70,7 +75,7 @@ const GLOSSARY: [string, string][] = [
   ['Optimum lokal', 'Solusi yang tidak bisa diperbaiki dengan satu pertukaran, padahal masih ada solusi lain yang lebih baik.'],
   ['Instance', 'Satu kasus uji lengkap: dataset, n, f, k, metrik jarak, dan label acuan.'],
   ['Kromosom', 'Satu calon solusi pada GA: k indeks objek yang dijadikan medoid.'],
-  ['Crossover', 'Operator GA yang membentuk anak dari gabungan gen dua induk.'],
+  ['Crossover', 'Operator GA yang membentuk anak dari gen dua induk. One-point memotong di satu titik, two-point di dua titik, uniform memilih tiap gen secara acak.'],
   ['Mutasi', 'Operator GA yang mengganti gen dengan objek acak untuk menjaga keragaman.'],
   ['Elitisme', 'Menyalin kromosom terbaik ke generasi berikutnya agar tidak hilang.'],
   ['Suhu (T)', 'Parameter SA yang mengatur seberapa mudah langkah memburuk diterima.'],
@@ -91,7 +96,7 @@ const REFS = [
 export default function MethodologyScene() {
   return (
     <div className="space-y-14">
-      <PageHead title="Panduan dan metodologi" lead="Landasan matematis, pseudokode, nilai parameter bawaan, dan istilah yang dipakai di seluruh aplikasi. Bagian ini dapat dijadikan lampiran panduan aplikasi pada laporan." />
+      <PageHead title="Panduan dan metodologi" lead="Landasan matematis, pseudokode, nilai parameter bawaan, dan istilah yang dipakai di seluruh web app ini." />
 
       <section className="grid gap-x-12 gap-y-4 lg:grid-cols-[260px_minmax(0,1fr)]">
         <h2 className="text-[1.5rem]">Fungsi tujuan</h2>
@@ -154,25 +159,7 @@ export default function MethodologyScene() {
       </section>
 
       <section className="grid gap-x-12 gap-y-4 lg:grid-cols-[260px_minmax(0,1fr)]">
-        <h2 className="text-[1.5rem]">Demo presentasi 3 menit</h2>
-        <ol className="max-w-[70ch] space-y-3 text-[14px]">
-          {[
-            ['0:00', 'Beranda: jelaskan masalah optimum lokal memakai ilustrasi lanskap TD.'],
-            ['0:30', 'Simulator PAM pada Glass (k = 6): tunjukkan BUILD + SWAP dan titik henti PAM.'],
-            ['1:00', 'Simulator GA: putar alur satu generasi, lalu naikkan Pm dari 0,10 ke 0,40 dan bandingkan di riwayat run.'],
-            ['1:45', 'Simulator SA: putar alur satu iterasi, tunjukkan langkah memburuk yang diterima saat suhu tinggi.'],
-            ['2:20', 'Perbandingan head-to-head dengan anggaran setara, lalu Uji konsistensi 20 seed dan hasil Wilcoxon.'],
-          ].map(([t, d]) => (
-            <li key={t} className="grid grid-cols-[3rem_minmax(0,1fr)] gap-3">
-              <span className="num text-sub">{t}</span>
-              <span>{d}</span>
-            </li>
-          ))}
-        </ol>
-      </section>
-
-      <section className="grid gap-x-12 gap-y-4 lg:grid-cols-[260px_minmax(0,1fr)]">
-        <h2 className="text-[1.5rem]">Kamus istilah</h2>
+        <h2 className="text-[1.5rem]">Glosarium</h2>
         <dl className="grid gap-x-10 gap-y-4 md:grid-cols-2">
           {GLOSSARY.map(([t, d]) => (
             <div key={t}>

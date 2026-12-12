@@ -5,11 +5,11 @@ export type { Method }
 
 export const METHODS: Method[] = ['PAM', 'GA', 'SA']
 
-export const ALGO_COLORS: Record<Method, string> = { PAM: '#64748B', GA: '#2F6F6A', SA: '#B85038' }
-export const ALGO_TINT: Record<Method, string> = { PAM: '#E9EDF2', GA: '#E2EEEB', SA: '#F6E3DD' }
+export const ALGO_COLORS: Record<Method, string> = { PAM: '#64748B', GA: '#2563EB', SA: '#B85038' }
+export const ALGO_TINT: Record<Method, string> = { PAM: '#E9EDF2', GA: '#E4EDFD', SA: '#F6E3DD' }
 export const ALGO_LABEL: Record<Method, string> = { PAM: 'PAM', GA: 'GA-K-Medoids', SA: 'SA-K-Medoids' }
 export const GOLD = '#B8914F'
-export const STEEL = '#4F7194'
+export const STEEL = '#0F766E'
 
 export const CLUSTER_COLORS = ['#4E79A7', '#F28E2B', '#59A14F', '#E15759', '#B07AA1', '#EDC949', '#76B7B2', '#FF9DA7', '#9C755F', '#BAB0AB', '#86BCB6', '#D37295']
 

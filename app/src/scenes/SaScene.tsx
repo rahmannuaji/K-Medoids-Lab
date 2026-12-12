@@ -7,7 +7,7 @@ import { ALGO_COLORS, GOLD, fmt, fmtInt, fmtMs, gapPct, silhouetteTone } from '.
 import DataSection from '../components/DataSection'
 import { EChart, axis, baseOption } from '../components/EChart'
 import { ChoiceRow, Chips, FlowLine, Kpi, KpiRow, Note, PageHead, Param, PlayerBar, Segmented, Stages, StepHead, ToggleRow, usePlayer } from '../components/ui'
-import { ClusterMap, EmptyResult, ParamPanel, Reading, RunHistory, Stale } from '../components/SimParts'
+import { BestMedoids, ClusterMap, EmptyResult, ParamPanel, Reading, RunHistory, Stale } from '../components/SimParts'
 
 const C = ALGO_COLORS.SA
 
@@ -70,16 +70,19 @@ export default function SaScene() {
               {r && <p className="hint mt-1.5">Kalibrasi otomatis run terakhir memberi T0 ≈ {fmt(r.info.T0)}.</p>}
             </div>
           )}
-          <ToggleRow label="Henti dini suhu minimum (Tmin)" checked={p.useTmin} onChange={(useTmin) => set({ useTmin })} hint="Bawaan nonaktif agar SA berjalan penuh sampai total iterasi yang diisi." />
+          <ToggleRow label="Berhenti di suhu minimum (Tmin)" checked={p.useTmin} onChange={(useTmin) => set({ useTmin })} hint={p.useTmin ? 'SA berhenti lebih awal begitu suhu T turun di bawah Tmin. Isi nilai Tmin di bawah.' : 'Nonaktif: SA berjalan penuh sampai total iterasi yang diisi.'} />
           {p.useTmin && (
             <div className="pb-3.5">
-              <input type="number" aria-label="Tmin" min={0} step="any" className="field num" value={p.Tmin} onChange={(e) => set({ Tmin: Math.max(0, Number(e.target.value) || 0) })} />
+              <label className="text-xs text-sub" htmlFor="tmin">
+                Nilai Tmin
+              </label>
+              <input id="tmin" type="number" min={0} step="any" className="field num mt-1" value={p.Tmin} onChange={(e) => set({ Tmin: Math.max(0, Number(e.target.value) || 0) })} />
             </div>
           )}
         </ParamPanel>
 
         <section className="min-w-0 space-y-4">
-          <StepHead n={3} title="Hasil dan konvergensi" desc="TD terbaik dicatat setiap iterasi. PAM (BUILD + SWAP) dijalankan pada data yang sama sebagai pembanding." />
+          <StepHead n={3} title="Hasil dan konvergensi" desc="Keluaran SA adalah solusi terbaik (M*) yang pernah dikunjungi, yaitu susunan medoid dengan TD terkecil. TD terbaik dicatat setiap iterasi. PAM (BUILD + SWAP) dijalankan pada data yang sama sebagai pembanding." />
           <Stale show={stale} />
           {r && pam ? <SaResults r={r} pamTd={pam.td} /> : <EmptyResult busy={job.busy} />}
         </section>
@@ -102,13 +105,14 @@ function SaResults({ r, pamTd }: { r: SaResult; pamTd: number }) {
   return (
     <>
       <KpiRow>
-        <Kpi label="TD terbaik" value={fmt(r.td)} sub="makin kecil makin rapat" />
+        <Kpi label="TD terbaik" value={fmt(r.td)} sub="skor medoid terbaik, makin kecil makin baik" />
         <Kpi label="Selisih vs PAM" value={`${fmt(gap)}%`} tone={gap < -0.005 ? 'good' : gap > 0.005 ? 'bad' : undefined} sub={`PAM: ${fmt(pamTd)}`} />
         <Kpi label="Silhouette" value={fmt(r.silhouette, 3)} sub={silhouetteTone(r.silhouette)} />
         <Kpi label="ARI" value={r.ari == null ? '–' : fmt(r.ari, 3)} sub={r.ari == null ? 'butuh label asli' : 'kecocokan dengan label'} />
         <Kpi label="Suhu awal T0" value={fmt(r.info.T0)} sub={`akhir ${fmt(r.log[r.log.length - 1].T, 3)}`} />
         <Kpi label="Langkah diterima" value={`${fmt(acc * 100, 1)}%`} sub={`${fmtInt(r.log.length - 1)} iterasi, ${fmtMs(r.ms)}`} />
       </KpiRow>
+      <BestMedoids medoids={r.medoids} td={r.td} data={dataset.data} color={C} />
       {r.info.stoppedEarly && <Note tone="warn">Run berhenti di iterasi {r.log.length - 1} karena suhu turun di bawah Tmin.</Note>}
       <div className="panel p-4">
         <div className="mb-3">
@@ -125,7 +129,7 @@ function SaResults({ r, pamTd }: { r: SaResult; pamTd: number }) {
       </div>
       <Reading
         items={[
-          <>Garis terakota tebal: TD terbaik sejauh ini. Garis tipis bergerigi: TD solusi yang sedang dipegang SA; ia sempat naik saat SA menerima langkah memburuk di suhu tinggi.</>,
+          <>Garis terakota tebal: TD dari medoid terbaik sejauh ini. Garis tipis bergerigi: TD solusi yang sedang dipegang SA; ia sempat naik saat SA menerima langkah memburuk di suhu tinggi.</>,
           <>Grafik kanan: suhu T turun bertahap tiap L iterasi, dan persentase langkah diterima per level ikut turun. Saat rasio terima mendekati 0%, SA praktis membeku.</>,
           <>Garis putus-putus abu: TD milik PAM sebagai pembanding.</>,
         ]}

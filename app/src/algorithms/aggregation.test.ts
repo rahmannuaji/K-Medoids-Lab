@@ -17,7 +17,7 @@ describe('GA/SA vs PAM pada Aggregation', () => {
   })
 
   it('GA dan SA mendekati PAM', () => {
-    const ga = runGa(p, k, { N: 40, G: 60, selection: 'tournament', Kt: 3, Pc: 0.8, Pm: 0.1, elitism: true }, 1)
+    const ga = runGa(p, k, { N: 40, G: 60, selection: 'tournament', Kt: 3, crossover: 'one-point', Pc: 0.8, Pm: 0.1, elitism: true }, 1)
     const sa = runSa(p, k, { init: 'random', iterations: 2500, L: 25, alpha: 0.95, t0Mode: 'auto', p0: 0.8, T0: 1, useTmin: false, Tmin: 0.01 }, 1)
     expect(ga.td).toBeLessThan(pam.td * 1.25)
     expect(sa.td).toBeLessThan(pam.td * 1.25)

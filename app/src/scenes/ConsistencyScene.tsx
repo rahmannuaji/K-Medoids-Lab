@@ -106,7 +106,7 @@ function Summary({ runs }: { runs: Runs }) {
         boxWidth: [24, 44],
         data: METHODS.map((m) => {
           const v = td(m)
-          return { value: [Math.min(...v), quantile(v, 0.25), quantile(v, 0.5), quantile(v, 0.75), Math.max(...v)], itemStyle: { color: '#FFFDF9', borderColor: ALGO_COLORS[m], borderWidth: 1.5 } }
+          return { value: [Math.min(...v), quantile(v, 0.25), quantile(v, 0.5), quantile(v, 0.75), Math.max(...v)], itemStyle: { color: '#FFFFFF', borderColor: ALGO_COLORS[m], borderWidth: 1.5 } }
         }),
       },
       ...METHODS.map((m, mi) => ({
@@ -119,11 +119,11 @@ function Summary({ runs }: { runs: Runs }) {
       })),
     ]
     return baseOption({
-      tooltip: { trigger: 'item', backgroundColor: '#FFFDF9', borderColor: '#E8DFD2', textStyle: { color: '#22302F', fontSize: 12 } },
+      tooltip: { trigger: 'item', backgroundColor: '#FFFFFF', borderColor: '#DCE5F0', textStyle: { color: '#0F1F38', fontSize: 12 } },
       legend: { show: false },
       grid: { left: 70, right: 20, top: 16, bottom: 36 },
       xAxis: [
-        { type: 'category', data: METHODS.map((m) => ALGO_LABEL[m]), axisLabel: { color: '#22302F', fontSize: 12 }, axisLine: { lineStyle: { color: '#D9CDBB' } }, axisTick: { show: false } },
+        { type: 'category', data: METHODS.map((m) => ALGO_LABEL[m]), axisLabel: { color: '#0F1F38', fontSize: 12 }, axisLine: { lineStyle: { color: '#C3D1E3' } }, axisTick: { show: false } },
         { type: 'value', min: -0.5, max: 2.5, show: false },
       ],
       yAxis: axis('Total Distance (TD)', { nameGap: 54, axisLine: { show: false } }),

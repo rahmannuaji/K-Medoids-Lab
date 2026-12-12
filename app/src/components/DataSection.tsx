@@ -5,10 +5,14 @@ import { useStore, type Scale, type Source } from '../store/StoreContext'
 import { listInstances } from '../data/instances'
 import { SIM_PRESETS } from '../data/simulation'
 import type { Metric } from '../algorithms/types'
-import { Badge, Note, Segmented } from './ui'
+import { Note } from './ui'
 import CsvPanel from './CsvPanel'
 
-const DIFF: Record<string, 'good' | 'warn' | 'bad'> = { Mudah: 'good', Menengah: 'warn', Sulit: 'bad' }
+const SOURCES: { v: Source; label: string; hint: string }[] = [
+  { v: 'instance', label: 'A. Instance literatur', hint: 'Dataset publik yang sering dipakai di literatur clustering.' },
+  { v: 'sim', label: 'B. Simulasi kustom', hint: 'Bangkitkan klaster Gaussian sendiri: atur jumlah objek, sebaran, dan pencilan.' },
+  { v: 'csv', label: 'C. Unggah CSV', hint: 'Pakai data Anda sendiri. Kolom numerik dipakai sebagai fitur.' },
+]
 export const METRIC_LABEL: Record<Metric, string> = { euclidean: 'Euclidean', manhattan: 'Manhattan', matching: 'Simple Matching' }
 export const SCALE_LABEL: Record<Scale, string> = { raw: 'Tanpa skala', zscore: 'Z-Score', minmax: 'Min-Max' }
 
@@ -45,16 +49,17 @@ export default function DataSection() {
         <div className="border-t border-line px-5 pb-5 pt-4">
           <div className="grid gap-6 lg:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)]">
             <div className="min-w-0">
-              <Segmented<Source>
-                label="Sumber data"
-                value={s.source}
-                onChange={s.setSource}
-                options={[
-                  { v: 'instance', label: 'Instance literatur' },
-                  { v: 'sim', label: 'Simulasi kustom' },
-                  { v: 'csv', label: 'Unggah CSV' },
-                ]}
-              />
+              <label className="label mb-1.5 block" htmlFor="source">
+                Sumber data
+              </label>
+              <select id="source" className="field font-medium" value={s.source} onChange={(e) => s.setSource(e.target.value as Source)}>
+                {SOURCES.map((o) => (
+                  <option key={o.v} value={o.v}>
+                    {o.label}
+                  </option>
+                ))}
+              </select>
+              <p className="hint mt-1.5">{SOURCES.find((o) => o.v === s.source)!.hint}</p>
               <div className="mt-4">{s.source === 'instance' ? <InstancePick /> : s.source === 'sim' ? <SimPick /> : <CsvSummary />}</div>
             </div>
             <ClusterSettings />
@@ -89,31 +94,35 @@ function InstancePick() {
   const m = s.dataset.meta
   return (
     <div className="space-y-3">
-      <select className="field font-medium" value={s.instanceId} onChange={(e) => s.pickInstance(e.target.value)} aria-label="Instance literatur">
+      <label className="label mb-1.5 block" htmlFor="instance">
+        Dataset
+      </label>
+      <select id="instance" className="field font-medium" value={s.instanceId} onChange={(e) => s.pickInstance(e.target.value)}>
         {list.map((x) => (
           <option key={x.id} value={x.id}>
-            {x.name} (n = {x.n}, f = {x.f}, k = {x.k}) · {x.difficulty}
+            {x.name} (n = {x.n}, f = {x.f}, k = {x.k})
           </option>
         ))}
       </select>
       {m && (
         <>
           <Profile items={[['Objek (n)', m.n], ['Fitur (f)', m.f], ['Klaster bawaan', m.k], ['Label asli', s.dataset.data?.labels ? 'Ada, ARI aktif' : 'Tidak ada']]} />
-          <div className="flex flex-wrap items-center gap-2 text-[13px]">
-            <Badge tone={DIFF[m.difficulty]}>{m.difficulty}</Badge>
-            <span className="text-ink">{m.description}.</span>
-          </div>
-          <p className="hint">
-            Sumber: {m.source}
+          <p className="text-[13px] text-ink">{m.description}.</p>
+          <dl className="space-y-1 text-[13px]">
+            <div className="flex gap-2">
+              <dt className="w-20 shrink-0 text-sub">Sumber</dt>
+              <dd className="text-ink">{m.source}</dd>
+            </div>
             {m.benchmark && (
-              <>
-                {' · '}
-                <a href="#benchmark" className="font-semibold text-pri hover:underline">
-                  Benchmark {m.benchmark}
-                </a>
-              </>
+              <div className="flex gap-2">
+                <dt className="w-20 shrink-0 text-sub">Dipakai di</dt>
+                <dd className="text-ink">{m.benchmark}</dd>
+              </div>
             )}
-          </p>
+          </dl>
+          <a href="#katalog" className="btn-link !text-[13px]">
+            Lihat semua dataset di Katalog Instance
+          </a>
         </>
       )}
     </div>

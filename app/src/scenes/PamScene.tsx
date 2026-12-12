@@ -7,7 +7,7 @@ import { ALGO_COLORS, GOLD, fmt, fmtInt, fmtMs, silhouetteTone } from '../lib/co
 import DataSection from '../components/DataSection'
 import { EChart, axis, baseOption } from '../components/EChart'
 import { ChoiceRow, Chips, FlowLine, Kpi, KpiRow, Note, PageHead, PlayerBar, Segmented, Stages, StepHead, usePlayer } from '../components/ui'
-import { ClusterMap, EmptyResult, ParamPanel, Reading, RunHistory, Stale } from '../components/SimParts'
+import { BestMedoids, ClusterMap, EmptyResult, ParamPanel, Reading, RunHistory, Stale } from '../components/SimParts'
 
 const C = ALGO_COLORS.PAM
 
@@ -92,13 +92,14 @@ function PamResults({ r }: { r: PamResult }) {
   return (
     <>
       <KpiRow>
-        <Kpi label="TD akhir" value={fmt(r.td)} sub={`awal ${fmt(r.log[0].tdAfter)}`} />
+        <Kpi label="TD akhir" value={fmt(r.td)} sub={`skor medoid akhir; awal ${fmt(r.log[0].tdAfter)}`} />
         <Kpi label="Silhouette" value={fmt(r.silhouette, 3)} sub={silhouetteTone(r.silhouette)} />
         <Kpi label="ARI" value={r.ari == null ? '–' : fmt(r.ari, 3)} sub={r.ari == null ? 'butuh label asli' : 'kecocokan dengan label'} />
         <Kpi label="Langkah SWAP" value={r.log.length - 1} sub={`TD turun ${fmt(drop)}`} />
         <Kpi label="Evaluasi TD" value={fmtInt(r.evaluations)} sub="BUILD + semua uji SWAP" />
         <Kpi label="Waktu" value={fmtMs(r.ms)} sub="di Web Worker" />
       </KpiRow>
+      <BestMedoids medoids={r.medoids} td={r.td} data={dataset.data} color={C} />
       <div className="panel p-4">
         <div className="mb-3">
           <Segmented value={view} onChange={setView} options={[{ v: 'conv', label: 'Konvergensi' }, { v: 'map', label: 'Peta klaster' }]} label="Tampilan" />

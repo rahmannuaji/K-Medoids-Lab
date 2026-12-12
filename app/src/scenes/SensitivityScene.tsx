@@ -120,7 +120,7 @@ function SweepView({ sw }: { sw: Sweep }) {
   const bandOpt = useMemo(
     () =>
       baseOption({
-        xAxis: { type: 'category', data: labels, name: P.label.split('· ')[1], nameLocation: 'middle', nameGap: 30, axisLabel: { color: '#5C6A6B' }, axisLine: { lineStyle: { color: '#D9CDBB' } }, axisTick: { show: false } },
+        xAxis: { type: 'category', data: labels, name: P.label.split('· ')[1], nameLocation: 'middle', nameGap: 30, axisLabel: { color: '#51627B' }, axisLine: { lineStyle: { color: '#C3D1E3' } }, axisTick: { show: false } },
         yAxis: axis('TD', { nameGap: 50 }),
         grid: { left: 68, right: 20, top: 40, bottom: 48 },
         series: [
@@ -129,7 +129,7 @@ function SweepView({ sw }: { sw: Sweep }) {
           { name: 'Median', type: 'line', data: stats.map((x) => x.med), lineStyle: { color, width: 2.5 }, itemStyle: { color }, symbolSize: 7 },
           { name: 'PAM (BUILD)', type: 'line', data: stats.map(() => sw.pamTd), lineStyle: { color: ALGO_COLORS.PAM, type: 'dashed', width: 1.5 }, itemStyle: { color: ALGO_COLORS.PAM }, showSymbol: false },
         ],
-        legend: { top: 0, left: 0, data: ['Median', 'Rentang Q1–Q3', 'PAM (BUILD)'], textStyle: { color: '#5C6A6B', fontSize: 12 } },
+        legend: { top: 0, left: 0, data: ['Median', 'Rentang Q1–Q3', 'PAM (BUILD)'], textStyle: { color: '#51627B', fontSize: 12 } },
       }),
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [sw],

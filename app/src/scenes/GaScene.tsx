@@ -1,15 +1,21 @@
 // Simulator GA-K-Medoids: parameter populasi, konvergensi per generasi, alur satu generasi
 import { useMemo, useState } from 'react'
-import type { GaResult, Selection } from '../algorithms/types'
+import type { Crossover, GaResult, Selection } from '../algorithms/types'
 import { useStore, DEFAULT_GA, GA_PRESETS } from '../store/StoreContext'
-import { useSimRun } from '../lib/sim'
+import { useSimRun, XO_LABEL } from '../lib/sim'
 import { ALGO_COLORS, GOLD, fmt, fmtInt, fmtMs, gapPct, silhouetteTone } from '../lib/constants'
 import DataSection from '../components/DataSection'
 import { EChart, axis, baseOption } from '../components/EChart'
 import { ChoiceRow, Chips, FlowLine, Kpi, KpiRow, PageHead, Param, PlayerBar, Segmented, Stages, StepHead, ToggleRow, usePlayer, type ChipTone } from '../components/ui'
-import { ClusterMap, EmptyResult, ParamPanel, Reading, RunHistory, Stale } from '../components/SimParts'
+import { BestMedoids, ClusterMap, EmptyResult, ParamPanel, Reading, RunHistory, Stale } from '../components/SimParts'
 
 const C = ALGO_COLORS.GA
+
+const XO_HINT: Record<Crossover, string> = {
+  'one-point': 'Potong kromosom di satu titik acak: gen sebelum potongan dari induk 1, sisanya dari induk 2.',
+  'two-point': 'Potong di dua titik acak: bagian tengah diambil dari induk 2, kedua ujung dari induk 1.',
+  uniform: 'Setiap gen dipilih acak dari induk 1 atau induk 2 dengan peluang 50:50.',
+}
 
 export default function GaScene() {
   const s = useStore()
@@ -62,13 +68,16 @@ export default function GaScene() {
               <Segmented value={g.Kt} onChange={(Kt) => set({ Kt })} options={[2, 3, 5, 7].map((v) => ({ v, label: <span className="num">{v}</span> }))} label="Ukuran turnamen" />
             </ChoiceRow>
           )}
+          <ChoiceRow label="Jenis crossover" hint={XO_HINT[g.crossover]}>
+            <Segmented<Crossover> value={g.crossover} onChange={(crossover) => set({ crossover })} options={(Object.keys(XO_LABEL) as Crossover[]).map((v) => ({ v, label: XO_LABEL[v] }))} label="Jenis crossover" />
+          </ChoiceRow>
           <Param label="Peluang crossover (Pc)" value={g.Pc} min={0} max={1} step={0.05} def={DEFAULT_GA.Pc} format={(v) => fmt(v)} onChange={(Pc) => set({ Pc })} hint="Seberapa sering dua induk digabung menjadi anak. Bila tidak terjadi, anak menyalin salah satu induk." />
           <Param label="Peluang mutasi (Pm)" value={g.Pm} min={0.01} max={0.5} step={0.01} def={DEFAULT_GA.Pm} format={(v) => fmt(v)} onChange={(Pm) => set({ Pm })} hint="Peluang tiap gen diganti objek acak. Kecil: pencarian halus di sekitar solusi baik. Besar: lompatan jauh, kurva TD terbaik lebih bergerigi." />
-          <ToggleRow label="Elitisme" checked={g.elitism} onChange={(elitism) => set({ elitism })} hint="Salin 1 kromosom terbaik apa adanya ke generasi berikutnya agar solusi terbaik tidak hilang." />
+          <ToggleRow label="Elitisme" checked={g.elitism} onChange={(elitism) => set({ elitism })} hint={g.elitism ? 'Kromosom terbaik disalin utuh ke generasi berikutnya, jadi solusi terbaik tidak pernah hilang dari populasi.' : 'Nonaktif: semua kursi diisi anak baru, sehingga kromosom terbaik bisa hilang dari populasi. Medoid terbaik sepanjang run tetap dicatat.'} />
         </ParamPanel>
 
         <section className="min-w-0 space-y-4">
-          <StepHead n={3} title="Hasil dan konvergensi" desc="Angka di bawah dihitung dari kromosom terbaik sepanjang run. PAM (BUILD + SWAP) dijalankan pada data yang sama sebagai pembanding." />
+          <StepHead n={3} title="Hasil dan konvergensi" desc="Keluaran GA adalah kromosom terbaik sepanjang run, yaitu susunan medoid dengan TD terkecil. Semua angka di bawah dihitung dari susunan itu. PAM (BUILD + SWAP) dijalankan pada data yang sama sebagai pembanding." />
           <Stale show={stale} />
           {r && pam ? <GaResults r={r} pamTd={pam.td} /> : <EmptyResult busy={job.busy} />}
         </section>
@@ -90,13 +99,14 @@ function GaResults({ r, pamTd }: { r: GaResult; pamTd: number }) {
   return (
     <>
       <KpiRow>
-        <Kpi label="TD terbaik" value={fmt(r.td)} sub="makin kecil makin rapat" />
+        <Kpi label="TD terbaik" value={fmt(r.td)} sub="skor medoid terbaik, makin kecil makin baik" />
         <Kpi label="Selisih vs PAM" value={`${fmt(gap)}%`} tone={gap < -0.005 ? 'good' : gap > 0.005 ? 'bad' : undefined} sub={`PAM: ${fmt(pamTd)}`} />
         <Kpi label="Silhouette" value={fmt(r.silhouette, 3)} sub={silhouetteTone(r.silhouette)} />
         <Kpi label="ARI" value={r.ari == null ? '–' : fmt(r.ari, 3)} sub={r.ari == null ? 'butuh label asli' : 'kecocokan dengan label'} />
         <Kpi label="Evaluasi TD" value={fmtInt(r.evaluations)} sub={`${r.log.length - 1} generasi`} />
         <Kpi label="Waktu" value={fmtMs(r.ms)} sub="di Web Worker" />
       </KpiRow>
+      <BestMedoids medoids={r.medoids} td={r.td} data={dataset.data} color={C} />
       <div className="panel p-4">
         <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
           <Segmented value={view} onChange={setView} options={[{ v: 'conv', label: 'Konvergensi' }, { v: 'map', label: 'Peta klaster' }]} label="Tampilan" />
@@ -106,9 +116,9 @@ function GaResults({ r, pamTd }: { r: GaResult; pamTd: number }) {
       </div>
       <Reading
         items={[
-          <>Garis teal tebal: TD terbaik sejauh ini. Selalu turun atau datar, tidak pernah naik.</>,
-          <>Garis emas: rata-rata TD populasi. Jarak lebar ke garis teal berarti populasi masih beragam (eksplorasi); bila menyatu, populasi sudah seragam (konvergen).</>,
-          <>Garis putus-putus abu: TD milik PAM. Teal di bawahnya berarti GA menemukan medoid yang lebih baik. Klik «Terburuk» pada legenda untuk menampilkan TD kromosom terburuk tiap generasi.</>,
+          <>Garis biru tebal: TD dari medoid terbaik sejauh ini. Selalu turun atau datar, tidak pernah naik.</>,
+          <>Garis emas: rata-rata TD populasi. Jarak lebar ke garis biru berarti populasi masih beragam (eksplorasi); bila menyatu, populasi sudah seragam (konvergen).</>,
+          <>Garis putus-putus abu: TD milik PAM. Garis biru di bawahnya berarti GA menemukan medoid yang lebih baik. Klik «Terburuk» pada legenda untuk menampilkan TD kromosom terburuk tiap generasi.</>,
         ]}
       />
     </>
@@ -136,7 +146,7 @@ function convOption(r: GaResult, pamTd: number, xMode: 'gen' | 'eval', active: n
   if (active != null) series.push({ name: 'Generasi aktif', type: 'scatter', symbolSize: 12, z: 10, itemStyle: { color: GOLD, borderColor: '#fff', borderWidth: 2 }, data: [[x(active), r.log[active].tdBest]] })
   const mini = active != null
   return baseOption({
-    legend: mini ? { show: false } : { top: 0, left: 0, selected: { Terburuk: false }, itemWidth: 14, itemHeight: 8, textStyle: { color: '#5C6A6B', fontSize: 12 } },
+    legend: mini ? { show: false } : { top: 0, left: 0, selected: { Terburuk: false }, itemWidth: 14, itemHeight: 8, textStyle: { color: '#51627B', fontSize: 12 } },
     xAxis: axis(xMode === 'gen' ? 'Generasi' : 'Jumlah evaluasi TD', { scale: false, min: 0, max: x(last) }),
     yAxis: axis('Total Distance (TD)', { nameGap: 46 }),
     grid: { left: 64, right: 20, top: mini ? 16 : 40, bottom: 44 },
@@ -157,7 +167,13 @@ function GaFlow({ r, pamTd }: { r: GaResult; pamTd: number }) {
   const names = [`G${g}`, ...STAGES, `G${g + 1}`]
   const chartGen = stage === names.length - 1 ? g + 1 : g
   const option = useMemo(() => convOption(r, pamTd, 'gen', chartGen), [r, pamTd, chartGen])
-  const fromParent = (id: number): ChipTone => (tr.p1.includes(id) ? 'p1' : 'p2')
+  const fromParent = (_: number, i: number): ChipTone => (tr.src[i] === 1 ? 'p1' : tr.src[i] === 2 ? 'p2' : 'mut')
+  const xoText = !tr.crossed
+    ? 'crossover tidak terjadi: anak menyalin salah satu induk.'
+    : ga.crossover === 'uniform'
+      ? 'crossover uniform terjadi: tiap gen anak diambil acak dari induk 1 atau induk 2.'
+      : `crossover ${XO_LABEL[ga.crossover].toLowerCase()} terjadi dengan titik potong setelah gen ke-${tr.cuts.join(' dan ke-')}.`
+  const repaired = tr.src.filter((x) => x === 0).length
 
   return (
     <section>
@@ -199,7 +215,7 @@ function GaFlow({ r, pamTd }: { r: GaResult; pamTd: number }) {
               {stage === 2 && (
                 <div className="space-y-4">
                   <Explain>
-                    Nilai acak <span className="num">u = {fmt(tr.u, 3)}</span> {tr.crossed ? '<' : '≥'} Pc = <span className="num">{fmt(ga.Pc)}</span>, maka {tr.crossed ? 'crossover terjadi: anak mengambil k gen acak dari gabungan gen kedua induk tanpa duplikat.' : 'crossover tidak terjadi: anak menyalin salah satu induk.'}
+                    Nilai acak <span className="num">u = {fmt(tr.u, 3)}</span> {tr.crossed ? '<' : '≥'} Pc = <span className="num">{fmt(ga.Pc)}</span>, maka {xoText} Biru berasal dari induk 1, hijau dari induk 2.{repaired > 0 && ` ${repaired} gen kembar (amber) diganti gen lain agar tidak ada medoid ganda.`}
                   </Explain>
                   <Row label="Induk 1">
                     <Chips ids={tr.p1} tone={() => 'p1'} />

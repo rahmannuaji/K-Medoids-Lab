@@ -10,7 +10,7 @@ export type Scale = 'raw' | 'zscore' | 'minmax'
 export type PageKey = Method | 'CMP'
 
 export const DEFAULT_PAM: PamParams = { init: 'build' }
-export const DEFAULT_GA: GaParams = { N: 30, G: 40, selection: 'tournament', Kt: 3, Pc: 0.8, Pm: 0.1, elitism: true }
+export const DEFAULT_GA: GaParams = { N: 30, G: 40, selection: 'tournament', Kt: 3, crossover: 'one-point', Pc: 0.8, Pm: 0.1, elitism: true }
 export const DEFAULT_SA: SaParams = { init: 'random', iterations: 500, L: 10, alpha: 0.92, t0Mode: 'auto', p0: 0.8, T0: 10, useTmin: false, Tmin: 0.01 }
 
 export const GA_PRESETS: { id: string; label: string; v: GaParams }[] = [

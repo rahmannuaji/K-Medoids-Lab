@@ -8,12 +8,13 @@ import type { Job } from '../worker/runner'
 import { fmt, gapPct } from './constants'
 
 const SEL = { tournament: 'turnamen', roulette: 'roulette', rank: 'rank' }
+export const XO_LABEL = { 'one-point': 'One-point', 'two-point': 'Two-point', uniform: 'Uniform' }
 
 export function paramSummary(m: Method, p: { pam: PamParams; ga: GaParams; sa: SaParams }): string {
   if (m === 'PAM') return p.pam.init === 'build' ? 'inisialisasi BUILD' : 'inisialisasi acak'
   if (m === 'GA') {
     const g = p.ga
-    return `N=${g.N}, G=${g.G}, Pc=${fmt(g.Pc)}, Pm=${fmt(g.Pm)}, ${SEL[g.selection]}${g.selection === 'tournament' ? ` Kt=${g.Kt}` : ''}${g.elitism ? ', elit' : ''}`
+    return `N=${g.N}, G=${g.G}, ${XO_LABEL[g.crossover]} Pc=${fmt(g.Pc)}, Pm=${fmt(g.Pm)}, ${SEL[g.selection]}${g.selection === 'tournament' ? ` Kt=${g.Kt}` : ''}${g.elitism ? ', elit' : ''}`
   }
   const s = p.sa
   return `iterasi=${s.iterations}, L=${s.L}, α=${fmt(s.alpha, 3)}, ${s.t0Mode === 'auto' ? `p0=${fmt(s.p0)}` : `T0=${fmt(s.T0)}`}${s.useTmin ? `, Tmin=${s.Tmin}` : ''}`

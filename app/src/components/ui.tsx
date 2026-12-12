@@ -89,19 +89,32 @@ export function Param(props: {
   )
 }
 
-// Pilihan bersegmen (radio visual)
+// Pilihan bersegmen (radio visual). Di layar HP, pilihan 3+ opsi berubah jadi dropdown native agar tidak berdesakan.
 export function Segmented<T extends string | number>({ options, value, onChange, label }: { options: { v: T; label: ReactNode }[]; value: T; onChange: (v: T) => void; label?: string }) {
+  const asSelect = options.length >= 3
   return (
-    <div role="radiogroup" aria-label={label} className="inline-flex rounded-lg border border-line bg-soft p-0.5">
-      {options.map((o) => {
-        const on = o.v === value
-        return (
-          <button key={String(o.v)} type="button" role="radio" aria-checked={on} onClick={() => onChange(o.v)} className={`rounded-md px-3 py-1.5 text-[13px] font-semibold transition duration-200 ease-out ${on ? 'bg-card text-ink shadow-[0_1px_2px_rgba(34,48,47,0.08)]' : 'text-sub hover:text-ink'}`}>
-            {o.label}
-          </button>
-        )
-      })}
-    </div>
+    <>
+      {asSelect && (
+        <select className="field font-medium sm:hidden" aria-label={label} value={String(value)} onChange={(e) => onChange(options.find((o) => String(o.v) === e.target.value)!.v)}>
+          {value === '' && <option value="">Pilih…</option>}
+          {options.map((o) => (
+            <option key={String(o.v)} value={String(o.v)}>
+              {typeof o.label === 'string' ? o.label : String(o.v)}
+            </option>
+          ))}
+        </select>
+      )}
+      <div role="radiogroup" aria-label={label} className={`rounded-lg border border-line bg-soft p-0.5 ${asSelect ? 'hidden sm:inline-flex' : 'inline-flex'}`}>
+        {options.map((o) => {
+          const on = o.v === value
+          return (
+            <button key={String(o.v)} type="button" role="radio" aria-checked={on} onClick={() => onChange(o.v)} className={`rounded-md px-3 py-1.5 text-[13px] font-semibold transition duration-200 ease-out ${on ? 'bg-card text-prid shadow-[0_1px_2px_rgba(15,31,56,0.08)]' : 'text-sub hover:text-ink'}`}>
+              {o.label}
+            </button>
+          )
+        })}
+      </div>
+    </>
   )
 }
 
@@ -116,10 +129,14 @@ export function ChoiceRow({ label, hint, children }: { label: string; hint?: Rea
   )
 }
 
+// Saklar aktif/nonaktif. Kenop diposisikan absolut dari kiri (left-0.5) supaya tidak ikut text-align tengah bawaan tombol.
 export function Toggle({ checked, onChange, label }: { checked: boolean; onChange: (v: boolean) => void; label: string }) {
   return (
-    <button type="button" role="switch" aria-checked={checked} aria-label={label} onClick={() => onChange(!checked)} className={`relative h-6 w-11 shrink-0 rounded-full transition duration-200 ease-out ${checked ? 'bg-pri' : 'bg-line2'}`}>
-      <span className={`absolute top-0.5 h-5 w-5 rounded-full bg-white shadow-sm transition-transform duration-200 ease-out ${checked ? 'translate-x-[22px]' : 'translate-x-0.5'}`} />
+    <button type="button" role="switch" aria-checked={checked} aria-label={label} onClick={() => onChange(!checked)} className="group inline-flex shrink-0 items-center gap-2">
+      <span className={`relative block h-6 w-11 rounded-full transition-colors duration-200 ease-out ${checked ? 'bg-pri' : 'bg-line2'}`}>
+        <span className={`absolute left-0.5 top-0.5 block h-5 w-5 rounded-full bg-white shadow-sm transition-transform duration-200 ease-out ${checked ? 'translate-x-5' : 'translate-x-0'}`} />
+      </span>
+      <span className={`w-14 text-left text-[12px] font-semibold ${checked ? 'text-prid' : 'text-sub'}`}>{checked ? 'Aktif' : 'Nonaktif'}</span>
     </button>
   )
 }
@@ -156,7 +173,7 @@ const CHIP: Record<ChipTone, string> = {
   plain: 'bg-white border-line text-ink',
   best: 'bg-pril border-pri/30 text-prid',
   p1: 'bg-pril border-pri/40 text-prid',
-  p2: 'bg-steell border-steel/40 text-[#2F4A66]',
+  p2: 'bg-steell border-steel/40 text-[#0B5953]',
   out: 'bg-badl border-bad/30 text-bad line-through decoration-1',
   in: 'bg-okl border-ok/40 text-ok',
   mut: 'bg-goldl border-gold text-goldd ring-1 ring-gold',

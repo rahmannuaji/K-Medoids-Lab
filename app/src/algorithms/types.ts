@@ -54,11 +54,13 @@ export interface PamResult extends BaseResult {
 
 /* ---------- GA ---------- */
 export type Selection = 'tournament' | 'roulette' | 'rank'
+export type Crossover = 'one-point' | 'two-point' | 'uniform'
 export interface GaParams {
   N: number // ukuran populasi
   G: number // jumlah generasi
   selection: Selection
   Kt: number // ukuran turnamen
+  crossover: Crossover // jenis crossover
   Pc: number // peluang crossover
   Pm: number // peluang mutasi per gen
   elitism: boolean
@@ -86,6 +88,8 @@ export interface GaTrace {
   p2: number[]
   u: number
   crossed: boolean
+  cuts: number[] // titik potong (one-point: 1, two-point: 2, uniform: kosong)
+  src: (1 | 2 | 0)[] // asal tiap gen anak: induk 1, induk 2, atau 0 = diperbaiki karena duplikat
   child: number[] // sebelum mutasi
   rs: number[] // nilai acak r per gen
   mut: { pos: number; before: number; after: number }[]

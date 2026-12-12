@@ -1,6 +1,6 @@
 # K-Medoids Metaheuristic Lab
 
-Platform komputasi interaktif berbasis web untuk mengevaluasi dan membandingkan algoritma *Partitioning Around Medoids* (PAM) sebagai *baseline* deterministik terhadap dua pendekatan metaheuristik, yaitu *Genetic Algorithm K-Medoids* (GA-K-Medoids) dan *Simulated Annealing K-Medoids* (SA-K-Medoids). Aplikasi ini dikembangkan sebagai Luaran B pada mata kuliah **Komputasi Statistika Intensif**, Program Magister Statistika, Institut Teknologi Sepuluh Nopember (ITS).
+Platform komputasi interaktif berbasis web untuk mengevaluasi dan membandingkan algoritma *Partitioning Around Medoids* (PAM) sebagai *baseline* deterministik terhadap dua pendekatan metaheuristik, yaitu *Genetic Algorithm K-Medoids* (GA-K-Medoids) dan *Simulated Annealing K-Medoids* (SA-K-Medoids).
 
 ## Ringkasan Ilmiah
 

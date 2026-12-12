@@ -9,6 +9,7 @@ PAPER/05_K_Medoids/*
 
 # Abaikan folder dan file non-app di root FP
 /REF/
+/WORD/
 /*.pptx
 /*.pdf
 /Catatan.txt

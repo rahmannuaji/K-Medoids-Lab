@@ -1,23 +1,23 @@
-// Pembungkus ECharts ringan dengan tema aplikasi dan ResizeObserver
+// Pembungkus ECharts ringan dengan tema web app dan ResizeObserver
 import { useEffect, useRef } from 'react'
 import * as echarts from 'echarts'
 
-const AXIS = { color: '#5C6A6B', fontFamily: 'Plus Jakarta Sans', fontSize: 11 }
+const AXIS = { color: '#51627B', fontFamily: 'Plus Jakarta Sans', fontSize: 11 }
 
 // Gaya dasar: sumbu tipis, grid halus, tooltip putih bergaris
 export function baseOption(extra: Record<string, unknown>) {
   return {
     animationDuration: 500,
     animationEasing: 'cubicOut',
-    textStyle: { fontFamily: 'Plus Jakarta Sans', color: '#22302F' },
+    textStyle: { fontFamily: 'Plus Jakarta Sans', color: '#0F1F38' },
     tooltip: {
       trigger: 'axis',
-      backgroundColor: '#FFFDF9',
-      borderColor: '#E8DFD2',
-      textStyle: { color: '#22302F', fontSize: 12 },
-      extraCssText: 'box-shadow: 0 6px 20px rgba(34,48,47,0.08); border-radius: 8px;',
+      backgroundColor: '#FFFFFF',
+      borderColor: '#DCE5F0',
+      textStyle: { color: '#0F1F38', fontSize: 12 },
+      extraCssText: 'box-shadow: 0 6px 20px rgba(15,31,56,0.08); border-radius: 8px;',
     },
-    legend: { top: 0, left: 0, itemWidth: 14, itemHeight: 8, textStyle: { color: '#5C6A6B', fontSize: 12 } },
+    legend: { top: 0, left: 0, itemWidth: 14, itemHeight: 8, textStyle: { color: '#51627B', fontSize: 12 } },
     grid: { left: 56, right: 20, top: 40, bottom: 44, containLabel: false },
     ...extra,
   }
@@ -31,9 +31,9 @@ export function axis(name: string, extra: Record<string, unknown> = {}) {
     nameGap: 30,
     nameTextStyle: { ...AXIS, fontSize: 12 },
     axisLabel: AXIS,
-    axisLine: { lineStyle: { color: '#D9CDBB' } },
+    axisLine: { lineStyle: { color: '#C3D1E3' } },
     axisTick: { show: false },
-    splitLine: { lineStyle: { color: '#EFE8DD' } },
+    splitLine: { lineStyle: { color: '#E8EEF6' } },
     scale: true,
     ...extra,
   }

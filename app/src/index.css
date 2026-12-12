@@ -32,11 +32,11 @@
     text-wrap: pretty;
   }
   ::selection {
-    background: #e2eeeb;
-    color: #1f4f4b;
+    background: #E4EDFD;
+    color: #1E40AF;
   }
   :focus-visible {
-    outline: 2px solid #2f6f6a;
+    outline: 2px solid #2563EB;
     outline-offset: 2px;
     border-radius: 6px;
   }
@@ -44,20 +44,20 @@
     text-underline-offset: 3px;
   }
   input[type='range'] {
-    accent-color: #2f6f6a;
+    accent-color: #2563EB;
   }
   input[type='checkbox'],
   input[type='radio'] {
-    accent-color: #2f6f6a;
+    accent-color: #2563EB;
   }
   ::-webkit-scrollbar {
     width: 10px;
     height: 10px;
   }
   ::-webkit-scrollbar-thumb {
-    background: #d9cdbb;
+    background: #C3D1E3;
     border-radius: 8px;
-    border: 2px solid #fbf7f0;
+    border: 2px solid #F5F8FC;
   }
 }
 
@@ -98,7 +98,7 @@
   }
   .field:focus {
     @apply border-pri outline-none;
-    box-shadow: 0 0 0 3px rgba(47, 111, 106, 0.14);
+    box-shadow: 0 0 0 3px rgba(37,99,235, 0.14);
   }
   .table-clean {
     @apply w-full text-sm;

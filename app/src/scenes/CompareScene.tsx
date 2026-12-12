@@ -1,4 +1,4 @@
-// Perbandingan head-to-head: PAM, GA, SA pada data & seed yang sama, anggaran evaluasi setara
+// Perbandingan Metode: PAM, GA, SA pada data & seed yang sama, anggaran evaluasi setara
 import { useEffect, useMemo, useState } from 'react'
 import { Loader2, Play } from 'lucide-react'
 import type { AnyResult, Method } from '../algorithms/types'
@@ -45,7 +45,7 @@ export default function CompareScene() {
   return (
     <div className="space-y-10">
       <PageHead
-        title="Perbandingan head-to-head"
+        title="Perbandingan Metode"
         lead="Ketiga metode dijalankan pada data, jumlah klaster, metrik jarak, dan seed yang sama. Karena fungsi tujuannya identik, Total Distance (TD) dapat dibandingkan langsung: yang terkecil menemukan susunan medoid terbaik. Parameter GA dan SA diambil dari halaman simulator masing-masing."
       />
 
@@ -196,6 +196,9 @@ function Results({ results }: { results: AnyResult[] }) {
                 {ALGO_LABEL[r.method]}
               </span>
               <span className="num text-xs text-sub">TD {fmt(r.td)}</span>
+            </p>
+            <p className="mt-1.5 px-1 text-xs text-sub">
+              Medoid: <span className="num text-ink">{[...r.medoids].sort((a, b) => a - b).join(', ')}</span>
             </p>
             {dataset.data && <ClusterMap data={dataset.data} assignment={r.assignment} medoids={r.medoids} height={300} />}
           </div>

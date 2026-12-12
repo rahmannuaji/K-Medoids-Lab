@@ -1,10 +1,36 @@
-// GA-K-Medoids: kromosom = k indeks medoid; seleksi, crossover, mutasi per gen, elitisme
-import type { GaGen, GaParams, GaPick, GaResult, GaTrace, Problem } from './types'
+// GA-K-Medoids: kromosom = k indeks medoid; seleksi, crossover (one-point / two-point / uniform), mutasi per gen, elitisme
+import type { Crossover, GaGen, GaParams, GaPick, GaResult, GaTrace, Problem } from './types'
 import { computeTD } from './distance'
 import { finishResult } from './metrics'
 import { mulberry32, sampleUnique, sampleExcluding, type Rng } from './rng'
 
 const byNum = (a: number, b: number) => a - b
+
+// Crossover posisional pada kromosom terurut. Gen dari induk lain yang menjadi duplikat
+// diperbaiki: diganti gen induk lain yang belum dipakai, atau objek acak bila tidak ada.
+export function crossover(type: Crossover, p1: number[], p2: number[], n: number, rng: Rng): { child: number[]; cuts: number[]; src: (1 | 2 | 0)[] } {
+  const k = p1.length
+  let cuts: number[] = []
+  let from: (1 | 2)[]
+  if (type === 'uniform') {
+    from = p1.map(() => (rng() < 0.5 ? 1 : 2))
+  } else {
+    // titik potong c (1..k-1): gen sebelum potongan pertama dari induk 1, lalu bergantian induk 2, induk 1
+    // two-point butuh k >= 3; pada k = 2 hanya ada satu titik potong sehingga sama dengan one-point
+    cuts = sampleUnique(rng, k - 1, type === 'one-point' ? 1 : Math.min(2, k - 1)).map((c) => c + 1).sort(byNum)
+    from = p1.map((_, i) => (cuts.filter((c) => i >= c).length % 2 === 0 ? 1 : 2))
+  }
+  const child = from.map((f, i) => (f === 1 ? p1[i] : p2[i]))
+  const src: (1 | 2 | 0)[] = [...from]
+  const spare = [...p1, ...p2]
+  for (let i = 0; i < k; i++) {
+    if (child.indexOf(child[i]) === i) continue
+    const alt = spare.find((g) => !child.includes(g))
+    child[i] = alt ?? sampleExcluding(rng, n, child)
+    src[i] = 0
+  }
+  return { child, cuts, src }
+}
 
 // Buat fungsi seleksi induk sesuai metode yang dipilih
 function makeSelector(fit: number[], prm: GaParams, rng: Rng): () => GaPick {
@@ -79,12 +105,14 @@ export function runGa(p: Problem, k: number, prm: GaParams, seed: number): GaRes
       const u = rng()
       const crossed = u < Pc
       let child: number[]
+      let cuts: number[] = []
+      let src: (1 | 2 | 0)[]
       if (crossed) {
-        // Crossover gabungan: ambil k gen acak dari gabungan medoid kedua induk (tanpa duplikat)
-        const pool = Array.from(new Set([...p1, ...p2]))
-        child = sampleUnique(rng, pool.length, k).map((i) => pool[i]).sort(byNum)
+        ;({ child, cuts, src } = crossover(prm.crossover, p1, p2, n, rng))
       } else {
-        child = [...(rng() < 0.5 ? p1 : p2)]
+        const one = rng() < 0.5
+        child = [...(one ? p1 : p2)]
+        src = child.map(() => (one ? 1 : 2))
       }
       const before = [...child]
       // Mutasi per gen: tiap gen diganti objek non-medoid acak bila r < Pm
@@ -107,6 +135,8 @@ export function runGa(p: Problem, k: number, prm: GaParams, seed: number): GaRes
           p2: [...p2],
           u,
           crossed,
+          cuts,
+          src,
           child: before,
           rs,
           mut,

@@ -6,7 +6,7 @@ import { useStore } from '../store/StoreContext'
 import { ALGO_COLORS, ALGO_LABEL, CLUSTER_COLORS, GOLD, fmt, fmtInt, fmtMs } from '../lib/constants'
 import { pcaOf } from '../lib/sim'
 import { EChart, axis, baseOption } from './EChart'
-import { Note, StepHead } from './ui'
+import { Chips, Note, StepHead } from './ui'
 
 // Kolom parameter (Langkah 2): isi parameter + tombol jalankan + estimasi biaya
 export function ParamPanel({ method, presets, children, estimate, onRun, busy, ready, error }: { method: Method; presets?: ReactNode; children: ReactNode; estimate: ReactNode; onRun: () => void; busy: boolean; ready: boolean; error: string | null }) {
@@ -28,6 +28,24 @@ export function ParamPanel({ method, presets, children, estimate, onRun, busy, r
         {!ready && <p className="mt-2 text-[13px] text-bad">Data belum siap. Lengkapi Langkah 1.</p>}
       </div>
     </aside>
+  )
+}
+
+// Keluaran utama metode: susunan medoid terbaik. TD hanyalah skor susunan itu.
+export function BestMedoids({ medoids, td, data, color }: { medoids: number[]; td: number; data: NumericData | null; color: string }) {
+  const named = data?.ids ? medoids.map((m) => data.ids![m]) : null
+  return (
+    <div className="panel flex flex-wrap items-center gap-x-5 gap-y-2 px-4 py-3">
+      <p className="flex items-center gap-2 text-[13px] font-semibold text-ink">
+        <span className="h-2.5 w-2.5 rotate-45 rounded-[2px]" style={{ background: color }} aria-hidden />
+        Medoid terbaik ({medoids.length})
+      </p>
+      <Chips ids={[...medoids].sort((a, b) => a - b)} tone={() => 'best'} />
+      <p className="text-[13px] text-sub">
+        dengan TD <span className="num font-semibold text-ink">{fmt(td)}</span>
+        {named && <span className="block text-xs">objek: {named.join(', ')}</span>}
+      </p>
+    </div>
   )
 }
 
@@ -69,7 +87,7 @@ export function ClusterMap({ data, assignment, medoids, height = 380, mark }: { 
       symbol: 'diamond',
       symbolSize: 16,
       z: 5,
-      itemStyle: { color: '#22302F', borderColor: '#fff', borderWidth: 1.5 },
+      itemStyle: { color: '#0F1F38', borderColor: '#fff', borderWidth: 1.5 },
       data: medoids.map((m) => ({ value: proj.points2D[m], id: m })),
     })
     if (mark?.out != null) series.push({ name: 'Keluar', type: 'scatter', symbol: 'circle', symbolSize: 20, z: 6, itemStyle: { color: 'transparent', borderColor: '#A3352B', borderWidth: 2 }, data: [{ value: proj.points2D[mark.out], id: mark.out }] })
@@ -78,12 +96,12 @@ export function ClusterMap({ data, assignment, medoids, height = 380, mark }: { 
     return baseOption({
       tooltip: {
         trigger: 'item',
-        backgroundColor: '#FFFDF9',
-        borderColor: '#E8DFD2',
-        textStyle: { color: '#22302F', fontSize: 12 },
+        backgroundColor: '#FFFFFF',
+        borderColor: '#DCE5F0',
+        textStyle: { color: '#0F1F38', fontSize: 12 },
         formatter: (p: any) => `${p.seriesName}<br/>objek <b>${data.ids?.[p.data.id] ?? p.data.id}</b>`,
       },
-      legend: { type: 'scroll', top: 0, left: 0, right: 0, itemWidth: 10, itemHeight: 10, textStyle: { color: '#5C6A6B', fontSize: 11 } },
+      legend: { type: 'scroll', top: 0, left: 0, right: 0, itemWidth: 10, itemHeight: 10, textStyle: { color: '#51627B', fontSize: 11 } },
       grid: { left: 48, right: 16, top: 36, bottom: 40 },
       xAxis: axis(pc ? `PC1 (${fmt(proj.variance[0], 1)}%)` : 'x1'),
       yAxis: axis(pc ? `PC2 (${fmt(proj.variance[1], 1)}%)` : 'x2', { nameGap: 36 }),
